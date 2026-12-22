@@ -25,6 +25,7 @@ import AppMenu, { type AppMenuItem } from '@/components/AppMenu.vue'
 import AppSidebar from '@/components/AppSidebar.vue'
 import { authStore } from '@/stores/auth'
 import { menuStore } from '@/stores/menu'
+import { resetDynamicRoutes } from '@/router'
 import type { MenuItem } from '@/types/permission'
 
 const route = useRoute()
@@ -173,6 +174,7 @@ async function handleLogout() {
   } finally {
     authStore.clear()
     menuStore.reset()
+    resetDynamicRoutes()
     loggingOut.value = false
     message.success('已退出登录')
     await router.replace({ name: 'login' })

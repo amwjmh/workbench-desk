@@ -186,6 +186,14 @@ export function post<T = unknown>(
   return request<T>({ url, method: 'POST', data, ...config })
 }
 
+export function patch<T = unknown>(
+  url: string,
+  data?: unknown,
+  config?: AxiosRequestConfig,
+): Promise<T> {
+  return request<T>({ url, method: 'PATCH', data, ...config })
+}
+
 export function put<T = unknown>(
   url: string,
   data?: unknown,
