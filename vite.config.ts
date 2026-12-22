@@ -23,7 +23,7 @@ export default defineConfig({
       plugins: [
         pxtorem({
           // 与 src/utils/rem.ts 中的基准一致：1rem = 16px（1920 设计稿）
-          rootValue: 16,
+          rootValue: 14,
           unitPrecision: 5,
           propList: ['*'],
           // 1px 细边框保持固定，不随视口缩放
