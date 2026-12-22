@@ -162,14 +162,14 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   min-width: 0;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .app-menu__list {
   display: flex;
   align-items: center;
   gap: 2px;
-  height: 64px;
+  height: 48px;
   margin: 0;
   padding: 0 8px;
   list-style: none;
@@ -260,11 +260,11 @@ onBeforeUnmount(() => {
 
 .app-menu__mobile-panel {
   position: fixed;
-  top: 72px;
+  top: 56px;
   right: 12px;
   left: 12px;
   z-index: 1050;
-  max-height: calc(100vh - 96px);
+  max-height: calc(100vh - 72px);
   overflow-y: auto;
   padding: 8px;
   background: var(--app-menu-bg);
@@ -297,7 +297,7 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   background: transparent;
   color: var(--app-menu-text);
-  font-size: 15px;
+  font-size: 16px;
   text-align: left;
   cursor: pointer;
   transition:

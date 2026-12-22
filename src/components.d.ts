@@ -26,7 +26,6 @@ declare module 'vue' {
     ALayout: typeof import('ant-design-vue/es')['Layout']
     ALayoutContent: typeof import('ant-design-vue/es')['LayoutContent']
     ALayoutHeader: typeof import('ant-design-vue/es')['LayoutHeader']
-    AMenu: typeof import('ant-design-vue/es')['Menu']
     AppMenu: typeof import('./components/AppMenu.vue')['default']
     AppMenuSubList: typeof import('./components/AppMenuSubList.vue')['default']
     AppSidebar: typeof import('./components/AppSidebar.vue')['default']

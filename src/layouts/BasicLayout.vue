@@ -55,6 +55,21 @@ const iconMap: Record<string, Component> = {
   KeyOutlined,
 }
 
+/** 兼容后端图标名的常见写法：精确匹配 → 大小写不敏感 → 补全/去掉 Outlined 后缀 */
+function resolveIcon(name: string): Component | undefined {
+  if (iconMap[name]) return iconMap[name]
+  const lower = name.toLowerCase()
+  const key = Object.keys(iconMap).find((k) => {
+    const candidate = k.toLowerCase()
+    return (
+      candidate === lower ||
+      candidate === `${lower}outlined` ||
+      candidate === lower.replace(/outlined$/, '')
+    )
+  })
+  return key ? iconMap[key] : undefined
+}
+
 function navigate(path: string) {
   if (!path.startsWith('/')) return
   if (route.path !== path) void router.push(path)
@@ -64,7 +79,7 @@ function buildMenuItems(nodes: MenuItem[]): AppMenuItem[] {
   return nodes.map((node) => {
     const url = node.menuUrl || ''
     const key = url || `menu:${node.id}`
-    const icon = node.icon ? iconMap[node.icon] : undefined
+    const icon = node.icon ? resolveIcon(node.icon) : undefined
     const base: AppMenuItem = {
       key,
       label: node.permissionName,
@@ -245,7 +260,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 24px;
-  height: 64px;
+  height: 48px;
   padding: 0 24px;
   background: #ffffff;
   border-bottom: 1px solid #f0f0f0;
@@ -275,7 +290,7 @@ onMounted(() => {
 .nav-loading {
   display: inline-flex;
   align-items: center;
-  height: 64px;
+  height: 48px;
 }
 
 .nav-empty {
