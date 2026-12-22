@@ -12,18 +12,13 @@ import {
 } from '@/api/permission'
 import { getUsers } from '@/api/user'
 import type { CreatePermissionPayload, PermissionHttpMethod, PermissionTreeNode, PermissionType } from '@/types/permission'
+import { PERMISSION_TYPE_META } from '@/types/permission'
 import type { Rule } from 'ant-design-vue/es/form'
 
 // ---------- 权限树 ----------
 const tree = ref<PermissionTreeNode[]>([])
 const treeLoading = ref(false)
 const keyword = ref('')
-
-const typeMeta: Record<number, { label: string; color: string }> = {
-  1: { label: '菜单', color: 'blue' },
-  2: { label: '按钮', color: 'gold' },
-  3: { label: '接口', color: 'purple' },
-}
 
 const methodOptions: { label: PermissionHttpMethod; value: PermissionHttpMethod }[] = (
   ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'ALL'] as PermissionHttpMethod[]
@@ -287,8 +282,9 @@ const assignTreeData = computed(() => {
     nodes.map((node) => {
       const children = mapNodes(node.children ?? [])
       const disabled = node.status !== 1 ? '（已禁用）' : ''
+      const typeLabel = PERMISSION_TYPE_META[node.permissionType]?.label ?? node.permissionType
       return {
-        title: `${node.permissionName} ${node.permissionCode}${disabled}`,
+        title: `【${typeLabel}】${node.permissionName} ${node.permissionCode}${disabled}`,
         key: node.id,
         ...(children.length ? { children } : {}),
       }
@@ -386,8 +382,8 @@ onMounted(() => {
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'permissionType'">
-            <a-tag :color="typeMeta[(record as PermissionTreeNode).permissionType]?.color">
-              {{ typeMeta[(record as PermissionTreeNode).permissionType]?.label }}
+            <a-tag :color="PERMISSION_TYPE_META[(record as PermissionTreeNode).permissionType]?.color">
+              {{ PERMISSION_TYPE_META[(record as PermissionTreeNode).permissionType]?.label ?? (record as PermissionTreeNode).permissionType }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'target'">

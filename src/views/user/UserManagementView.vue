@@ -3,7 +3,9 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import type { FormInstance, TableColumnType } from 'ant-design-vue'
 import { createUser, deleteUser, getUsers, updateUser } from '@/api/user'
+import { assignUserRoles, getRoles, getUserRoles, removeUserRole } from '@/api/role'
 import type { UserRecord } from '@/types/user'
+import type { RoleRecord } from '@/types/role'
 
 const records = ref<UserRecord[]>([])
 const loading = ref(false)
@@ -27,7 +29,7 @@ const columns: TableColumnType[] = [
   { title: '显示名', dataIndex: 'realName', key: 'realName' },
   { title: '状态', dataIndex: 'status', key: 'status', width: 90 },
   { title: '创建时间', dataIndex: 'createdAt', key: 'createdAt', width: 180 },
-  { title: '操作', key: 'action', width: 150 },
+  { title: '操作', key: 'action', width: 200 },
 ]
 
 function formatTime(value: string | null): string {
@@ -161,6 +163,72 @@ async function handleDelete(record: UserRecord) {
 onMounted(() => {
   void loadRecords()
 })
+
+// ---------- 分配角色弹窗 ----------
+const roleAssignOpen = ref(false)
+const roleAssignLoading = ref(false)
+const roleAssignSaving = ref(false)
+const roleAssignUser = ref<UserRecord | null>(null)
+/** 全部角色列表（弹窗首次打开时加载缓存） */
+const allRoles = ref<RoleRecord[]>([])
+const selectedRoleIds = ref<string[]>([])
+/** 当前用户已分配的角色，供单个移除 */
+const assignedRoles = ref<RoleRecord[]>([])
+
+async function openRoleAssign(record: UserRecord) {
+  roleAssignUser.value = record
+  selectedRoleIds.value = []
+  assignedRoles.value = []
+  roleAssignOpen.value = true
+  roleAssignLoading.value = true
+  try {
+    if (!allRoles.value.length) {
+      allRoles.value = await getRoles()
+    }
+    // 回显该用户当前持有的角色
+    const owned = await getUserRoles(record.id)
+    assignedRoles.value = owned
+    selectedRoleIds.value = owned.map((role) => role.id)
+  } catch {
+    // 错误提示已由请求拦截器统一处理
+  } finally {
+    roleAssignLoading.value = false
+  }
+}
+
+/** 移除用户的单个角色关联：DELETE /role/user/:userId/:roleId */
+async function handleRemoveAssignedRole(roleId: string) {
+  if (!roleAssignUser.value) return
+  roleAssignLoading.value = true
+  try {
+    await removeUserRole(roleAssignUser.value.id, roleId)
+    assignedRoles.value = assignedRoles.value.filter((role) => role.id !== roleId)
+    selectedRoleIds.value = selectedRoleIds.value.filter((id) => id !== roleId)
+    message.success('已移除该角色')
+  } catch {
+    // 错误提示已由请求拦截器统一处理
+  } finally {
+    roleAssignLoading.value = false
+  }
+}
+
+/** 全量覆盖用户角色列表：POST /role/user/:userId */
+async function handleRoleAssignSubmit() {
+  if (!roleAssignUser.value) return
+  roleAssignSaving.value = true
+  try {
+    const owned = await assignUserRoles(roleAssignUser.value.id, {
+      roleIds: selectedRoleIds.value,
+    })
+    assignedRoles.value = owned
+    selectedRoleIds.value = owned.map((role) => role.id)
+    message.success('角色分配成功')
+  } catch {
+    // 错误提示已由请求拦截器统一处理
+  } finally {
+    roleAssignSaving.value = false
+  }
+}
 </script>
 
 <template>
@@ -202,6 +270,7 @@ onMounted(() => {
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
+              <a-button size="small" type="link" @click="openRoleAssign(record as UserRecord)">分配角色</a-button>
               <a-button size="small" type="link" @click="openEdit(record as UserRecord)">编辑</a-button>
               <a-popconfirm
                 placement="left"
@@ -258,6 +327,42 @@ onMounted(() => {
         </a-form-item>
       </a-form>
     </a-modal>
+    <!-- 分配角色 -->
+    <a-modal
+      v-model:open="roleAssignOpen"
+      :confirm-loading="roleAssignSaving"
+      :title="`分配角色 - ${roleAssignUser?.username ?? ''}`"
+      :width="560"
+      destroy-on-close
+      ok-text="保存分配"
+      @ok="handleRoleAssignSubmit"
+    >
+      <a-spin :spinning="roleAssignLoading">
+        <div class="user-management__assigned">
+          <span class="user-management__assigned-label">当前已分配：</span>
+          <template v-if="assignedRoles.length">
+            <a-tag
+              v-for="role in assignedRoles"
+              :key="role.id"
+              closable
+              @close.prevent="handleRemoveAssignedRole(role.id)"
+            >
+              {{ role.roleName }}
+            </a-tag>
+          </template>
+          <span v-else class="user-management__assigned-empty">暂无角色</span>
+        </div>
+
+        <a-checkbox-group v-model:value="selectedRoleIds" class="user-management__role-options">
+          <a-checkbox v-for="role in allRoles" :key="role.id" :value="role.id">
+            {{ role.roleName }}
+            <span class="user-management__role-code">{{ role.roleCode }}</span>
+            <a-tag v-if="role.status !== 1" color="warning">已禁用</a-tag>
+          </a-checkbox>
+        </a-checkbox-group>
+        <p class="user-management__assign-tip">保存后将全量覆盖该用户的角色列表</p>
+      </a-spin>
+    </a-modal>
   </div>
 </template>
 
@@ -278,5 +383,36 @@ onMounted(() => {
 
 .user-management__form {
   padding-top: 12px;
+}
+
+.user-management__assigned {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 16px;
+}
+
+.user-management__assigned-label,
+.user-management__assigned-empty {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.user-management__role-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.user-management__role-code {
+  margin-left: 6px;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+}
+
+.user-management__assign-tip {
+  margin-top: 12px;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
 }
 </style>

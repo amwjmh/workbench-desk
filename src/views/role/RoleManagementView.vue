@@ -15,6 +15,7 @@ import { getUsers } from '@/api/user'
 import { assignRolePermissions, getPermissionTree, getRolePermissions } from '@/api/permission'
 import type { RoleRecord } from '@/types/role'
 import type { PermissionTreeNode } from '@/types/permission'
+import { PERMISSION_TYPE_META } from '@/types/permission'
 import type { UserRecord } from '@/types/user'
 
 const roles = ref<RoleRecord[]>([])
@@ -276,8 +277,9 @@ const permTreeData = computed(() => {
     nodes.map((node) => {
       const children = mapNodes(node.children ?? [])
       const disabled = node.status !== 1 ? '（已禁用）' : ''
+      const typeLabel = PERMISSION_TYPE_META[node.permissionType]?.label ?? node.permissionType
       return {
-        title: `${node.permissionName} ${node.permissionCode}${disabled}`,
+        title: `【${typeLabel}】${node.permissionName} ${node.permissionCode}${disabled}`,
         key: node.id,
         ...(children.length ? { children } : {}),
       }

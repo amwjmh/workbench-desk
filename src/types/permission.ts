@@ -26,6 +26,13 @@ export type PermissionType = 1 | 2 | 3
 /** 接口权限的 HTTP 方法（type=3 时填写，ALL 匹配任意方法） */
 export type PermissionHttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'ALL'
 
+/** 权限类型展示映射：1 菜单 2 按钮 3 接口 */
+export const PERMISSION_TYPE_META: Record<PermissionType, { label: string; color: string }> = {
+  1: { label: '菜单', color: 'blue' },
+  2: { label: '按钮', color: 'gold' },
+  3: { label: '接口', color: 'purple' },
+}
+
 /** 权限记录（GET /permission/tree 列表项、GET /permission/role/:roleId 等返回结构一致，对应 kh_permission 表） */
 export interface PermissionRecord {
   /** 权限ID（雪花字符串） */
