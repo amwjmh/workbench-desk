@@ -202,8 +202,13 @@ onMounted(() => {
           @select="handleMenuSelect"
           @parent-click="handleParentClick"
         />
-        <span v-else-if="menuStore.loading" class="nav-loading">
-          <a-spin size="small" />
+        <span v-else-if="menuStore.loading" class="nav-skeleton" aria-hidden="true">
+          <span
+            v-for="i in 4"
+            :key="i"
+            class="nav-skeleton__item"
+            :class="`nav-skeleton__item--${i}`"
+          />
         </span>
         <span v-else class="nav-empty">暂无菜单权限</span>
       </div>
@@ -260,7 +265,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 24px;
-  height: 48px;
+  height: 52px;
   padding: 0 24px;
   background: #ffffff;
   border-bottom: 1px solid #f0f0f0;
@@ -287,10 +292,51 @@ onMounted(() => {
   min-width: 0;
 }
 
-.nav-loading {
+.nav-skeleton {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   height: 48px;
+}
+
+.nav-skeleton__item {
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0f2f5 25%, #e6e8eb 37%, #f0f2f5 63%);
+  background-size: 400% 100%;
+  animation: nav-skeleton-wave 1.4s ease infinite;
+}
+
+.nav-skeleton__item--1 {
+  width: 64px;
+}
+
+.nav-skeleton__item--2 {
+  width: 88px;
+}
+
+.nav-skeleton__item--3 {
+  width: 56px;
+}
+
+.nav-skeleton__item--4 {
+  width: 80px;
+}
+
+@keyframes nav-skeleton-wave {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-skeleton__item {
+    animation: none;
+  }
 }
 
 .nav-empty {

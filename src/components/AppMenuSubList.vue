@@ -68,12 +68,12 @@ function isSelected(item: AppMenuItem) {
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 9px 14px 9px 19px;
+  padding: 14px 20px 14px 20px;
   border: 0;
   border-left: 3px solid transparent;
   background: transparent;
   color: rgba(0, 0, 0, 0.88);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.4;
   text-align: left;
   white-space: nowrap;
